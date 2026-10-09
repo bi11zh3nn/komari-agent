@@ -115,7 +115,14 @@ func BuildReportRequest(id interface{}, report []byte, ackEventIDs []string) []b
 }
 
 func BuildBasicInfoPayload(info map[string]interface{}) []byte {
-	return NewNotification(MethodAgentBasicInfo, map[string]interface{}{"info": info})
+	return NewNotification(MethodAgentBasicInfo, map[string]interface{}{
+		"info":         info,
+		"capabilities": AgentCapabilities(),
+	})
+}
+
+func AgentCapabilities() []string {
+	return []string{"exec", "ping", "message", "event", "terminal", "file", "startup_config", "switch_version"}
 }
 
 type reportParams struct {
