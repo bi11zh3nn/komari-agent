@@ -23,12 +23,15 @@ func checkWritable() error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	probe := SaveFilePath + ".probe"
-	f, err := os.OpenFile(probe, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	f, err := os.CreateTemp(dir, ".komari-netstatic-probe-*")
 	if err != nil {
 		return err
 	}
-	f.Close()
+	probe := f.Name()
+	if err := f.Close(); err != nil {
+		_ = os.Remove(probe)
+		return err
+	}
 	return os.Remove(probe)
 }
 

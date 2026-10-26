@@ -28,6 +28,25 @@ func TestCheckWritableOK(t *testing.T) {
 	}
 }
 
+func TestCheckWritableDoesNotTouchLegacyProbePath(t *testing.T) {
+	dir := t.TempDir()
+	withSavePath(t, filepath.Join(dir, "net_static.json"))
+	legacyProbe := SaveFilePath + ".probe"
+	if err := os.WriteFile(legacyProbe, []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkWritable(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(legacyProbe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "keep" {
+		t.Fatalf("legacy probe path was modified: %q", got)
+	}
+}
+
 func TestCheckWritableFails(t *testing.T) {
 	dir := t.TempDir()
 	blocker := filepath.Join(dir, "file")

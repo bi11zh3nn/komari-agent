@@ -150,11 +150,24 @@ func saveToFileLocked() error {
 	if err != nil {
 		return err
 	}
-	tmp := SaveFilePath + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+	tmp, err := os.CreateTemp(filepath.Dir(SaveFilePath), ".komari-netstatic-*")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, SaveFilePath)
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+	if err := tmp.Chmod(0o644); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if _, err := tmp.Write(b); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmpPath, SaveFilePath)
 }
 
 func configOrDefault(c NetStaticConfig) NetStaticConfig {
