@@ -67,15 +67,14 @@ type gpuDeviceReport struct {
 	MemoryTotal uint64  `json:"memory_total"`
 	MemoryUsed  uint64  `json:"memory_used"`
 	Utilization float64 `json:"utilization"`
-	Temperature uint64  `json:"temperature"`
+	Temperature float64 `json:"temperature"`
 }
 
 func GenerateReport() []byte {
 	message := ""
 	data := report{}
 
-	cpu := unit.Cpu()
-	cpuUsage := cpu.CPUUsage
+	cpuUsage := unit.CpuUsage()
 	if cpuUsage <= 0.001 {
 		cpuUsage = 0.001
 	}

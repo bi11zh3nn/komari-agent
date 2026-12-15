@@ -1,5 +1,7 @@
 # komari-agent
 
+简体中文 | [English](readme.en.md)
+
 ## 配置方式
 
 agent 参数可以通过命令行参数、环境变量或 JSON 配置文件传入。
@@ -54,6 +56,8 @@ export AGENT_TOKEN="your-token"
 | `include_nics` | `AGENT_INCLUDE_NICS` | `--include-nics` | 仅统计指定网卡，逗号分隔 | `0.0.22` |
 | `exclude_nics` | `AGENT_EXCLUDE_NICS` | `--exclude-nics` | 排除指定网卡，逗号分隔 | `0.0.22` |
 | `include_mountpoints` | `AGENT_INCLUDE_MOUNTPOINTS` | `--include-mountpoint` | 仅统计指定挂载点，分号分隔 | `0.1.0` |
+| `zfs_pools` | `AGENT_ZFS_POOLS` | `--zfs-pools` | 使用 `zpool list` 统计指定 ZFS 存储池的 SIZE/ALLOC 容量（逗号或分号分隔，`*` 表示全部存储池） | 未发布 |
+| `disk_total` | `AGENT_DISK_TOTAL` | `--disk-total` | 固定上报的磁盘总量（如 `1G`、`512M`，K/M/G/T 为 1024 进制），并通过扫描文件占用计算已用量。用于 btrfs 配额、部分 LXC/容器存储等 `statfs` 返回整个存储池的环境；未设置时行为不变 | 待定 |
 | `month_rotate` | `AGENT_MONTH_ROTATE` | `--month-rotate` | 流量统计每月重置日期，`0` 为禁用 | `0.1.0` |
 | `auto_discovery_key` | `AGENT_AUTO_DISCOVERY_KEY` | `--auto-discovery` | 自动发现密钥 | `1.0.40` |
 | `custom_dns` | `AGENT_CUSTOM_DNS` | `--custom-dns` | 自定义 DNS 服务器 | `1.0.80` |
@@ -67,4 +71,19 @@ export AGENT_TOKEN="your-token"
 ./komari-agent --help
 ```
 
-详见 `cmd/flags/flags.go` 及 `cmd/root.go`
+## 手动升级
+
+仅替换二进制文件，不会修改或覆盖现有服务配置与启动参数（升级完成后请重启 `komari-agent` 服务）：
+
+```bash
+# 升级到最新稳定版（Snapshot 版本默认跟踪最新 Snapshot）
+./komari-agent update
+
+# 指定精确版本、版本线或预览通道
+./komari-agent update --version 1.6.20
+./komari-agent update --version 1.6.*
+./komari-agent update --version snapshot
+./komari-agent update --version latest
+```
+
+详见 `cmd/flags/flag.go` 及 `cmd/root.go`

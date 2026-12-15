@@ -1,1 +1,2 @@
 * text=auto
+terminal/scripts/** text eol=lf
